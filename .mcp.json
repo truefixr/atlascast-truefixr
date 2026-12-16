@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "atlas-united": {
+      "type": "http",
+      "url": "https://mcp.atlasunited.io/mcp"
+    }
+  }
+}

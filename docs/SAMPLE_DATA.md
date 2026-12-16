@@ -1,206 +1,107 @@
-# Sample data
+# Sample answers
 
-Two kinds of sample, both trimmed.
+Real answers from the free sample, read on December 11, 2026 and shortened. Run any of them yourself to see today's.
 
-- **Price quotes** are real answers from the API on 2026-11-06. A data call without payment returns one (HTTP 402), and the price quote is free. The order ID in each card link is shortened here.
-- **Paid responses** show the shape of what comes back after payment. In an address record the street text is withheld and the point is rounded to two decimals.
+These use the sample point, lat 30.2747, lon -97.7404. The sample street address lands about three quarters of a mile away, so its counts differ a little.
 
-## 1. AtlasCast address forecast (`dataset=risk`)
+**Read before the numbers:** the largest hail below is a radar estimate, not a size someone measured on the ground. Radar sizes run high. The report for that day labels each line, and the summary does not, so check `hail_history` for the date before quoting a size.
 
-Price quote:
+## A property's storm record in short
 
-```
-GET https://data.truefixr.com/v1/data?dataset=risk&county=Los+Angeles&state=CA&window=3d
-```
+`GET https://data.truefixr.com/v1/data?dataset=hazard_score&lat=30.2747&lon=-97.7404&sandbox=true`
 
 ```json
 {
-  "error": "Payment required",
-  "quote": {
-    "count": 616, "price_usd": 30.8, "card_amount_usd": 30.8,
-    "dataset": "risk", "county": "Los Angeles", "state": "CA",
-    "total_leads": 616, "quoted_addresses": 616, "estimated_cost_usd": 30.8,
-    "sample": {
-      "call": "GET /v1/data?dataset=risk&county=Los+Angeles&state=CA&window=3d&addresses=true&limit=10",
-      "price_usd": 0.5
-    }
-  },
-  "pay_with_card": {
-    "checkout_url": "https://data.truefixr.com/v1/pay/ord_...",
-    "amount_usd": 30.8, "exact_price_usd": 30.8,
-    "expires_at": "2026-11-06T16:00:33Z"
-  },
-  "accepts": [
-    { "scheme": "exact", "network": "eip155:8453",
-      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "amount": "30800000",
-      "payTo": "0xFf23cfFf46535E076e88835CD0Bbad8D1033E255" }
-  ]
-}
-```
-
-When no address is in the forecast path, the answer is HTTP 200 at $0.00:
-
-```
-GET https://data.truefixr.com/v1/data?dataset=risk&county=Bexar&state=TX&addresses=false
-```
-
-```json
-{
-  "dataset": "risk", "county": "Bexar", "state": "TX",
-  "total_leads": 0, "quoted_addresses": 0, "estimated_cost_usd": 0.0
-}
-```
-
-Paid response, one record (the API's own example for Travis County, TX):
-
-```json
-{
-  "county": "Travis", "state": "TX", "window": "24h",
-  "returned": 1,
-  "leads": [
-    {
-      "full_address": "[street address withheld], Leander, TX 78641",
-      "city": "LEANDER", "state": "TX", "zip": "78641", "county": "Travis",
-      "lat": 30.56, "lon": -97.91,
-      "storm_type": "HEAVY_RAIN",
-      "forecast_time": "2026-10-04T12:27:00Z",
-      "risk_label": "Extreme",
-      "facility_name": null, "facility_type": null,
-      "storm_hits": 2
-    }
-  ]
-}
-```
-
-Forecasts describe what could happen, not what will happen.
-
-## 2. Point weather (`dataset=weather`)
-
-Price quote. Weather is $0.0002 per call, so by card the smallest order is $0.50:
-
-```
-GET https://data.truefixr.com/v1/data?dataset=weather&lat=32.78&lon=-96.80
-```
-
-```json
-{
-  "error": "Payment required",
-  "quote": {
-    "count": 1, "price_usd": 0.0002, "card_amount_usd": 0.5,
-    "dataset": "weather", "estimated_cost_usd": 0.0002,
-    "note": "card minimum $0.50; or pay the exact $0.0002 with x402"
-  }
-}
-```
-
-Paid response, 12 hours ahead (a real response from 2026-10-04):
-
-```
-GET https://data.truefixr.com/v1/data?dataset=weather&lat=31.07&lon=-97.65&details=true&hours_ahead=12
-```
-
-```json
-{
-  "location": { "lat": 31.071398, "lon": -97.661621 },
-  "forecast_hour_used": 12,
-  "valid_time": "2026-10-04T12:00:00+00:00",
-  "alerts": [],
-  "temperature_f": 71.0761, "dewpoint_f": 69.9834, "humidity_pct": 96.3,
-  "wind_gust_mph": 17.8832, "sustained_wind_mph": 9.3999,
-  "precip_in": 0.0091, "visibility_mi": 7.5807, "pressure_mb": 989.4,
-  "precip_type": "none",
-  "dataset": "weather", "billed": true
-}
-```
-
-## 3. Recent storms near addresses (`dataset=storms`)
-
-Price quote:
-
-```
-GET https://data.truefixr.com/v1/data?dataset=storms&state=TX&county=Travis
-```
-
-```json
-{
-  "error": "Payment required",
-  "quote": {
-    "count": 2000, "price_usd": 100.0, "card_amount_usd": 100.0,
-    "dataset": "storms", "county": "travis", "state": "TX",
-    "total_leads": 6752, "quoted_addresses": 2000, "estimated_cost_usd": 100.0,
-    "sample": {
-      "call": "GET /v1/data?dataset=storms&state=TX&county=Travis&addresses=true&limit=10",
-      "price_usd": 0.5
-    }
-  }
-}
-```
-
-`total_leads` is the count that matches the call. `quoted_addresses` is what this call would return and bill. Add `limit=` to buy fewer.
-
-Paid response, one record (the API's own example for Travis County, TX):
-
-```json
-{
-  "county": "travis", "state": "TX",
-  "returned": 1,
-  "sorted_by": "severity desc, then most recent",
-  "leads": [
-    {
-      "full_address": "[street address withheld], Austin, TX 78741",
-      "city": "Austin", "state": "TX", "zip": "78741", "county": "travis",
-      "lat": 30.24, "lon": -97.73,
-      "storm_type": "HEAVY_RAIN",
-      "storm_subtype": "Radar-estimated rain",
-      "event_time": "2026-10-01 17:42:00",
-      "severity": 1.44, "severity_unit": "in",
-      "distance_mi": 0.3, "storm_hits": 1
-    }
-  ]
-}
-```
-
-A record of reported and radar-detected events, not a damage assessment.
-
-## 4. Storm history near an address (`dataset=history`)
-
-Price quote:
-
-```
-GET https://data.truefixr.com/v1/data?dataset=history&address=1100+Congress+Ave%2C+Austin%2C+TX+78701
-```
-
-```json
-{
-  "error": "Payment required",
-  "quote": {
-    "count": 836, "price_usd": 41.8, "card_amount_usd": 41.8,
-    "dataset": "history", "real_line_count": 836, "estimated_cost_usd": 41.8,
-    "cost_note": "Report with these filters returns 836 report lines at $0.05 per line ($41.80, no minimum).",
-    "options": "Customize with radius_mi (1-25), start/end (YYYY-MM-DD) or years (1-30), perils (comma list: hail, wind, flood, lightning, tornado, hurricane, winter, extreme_temp, drought, wildfire, coastal), max_lines or max_usd (newest lines first).",
-    "sample": {
-      "call": "GET /v1/data?dataset=history&address=1100+Congress+Ave%2C+Austin%2C+TX+78701&addresses=true&max_lines=10",
-      "price_usd": 0.5
-    }
-  }
-}
-```
-
-The summary of a property's record is `dataset=hazard_score`. Paid response for one property (a real response from 2026-10-04, address not shown):
-
-```json
-{
-  "dataset": "hazard_score",
+  "radius_mi": 5.0,
   "report_period": "2003-01-01 to present",
-  "total_events": 362,
   "by_peril": {
-    "hail": { "event_count": 65, "significant_event_count": 61, "significant_threshold": 0.75,
-              "significant_threshold_unit": "in", "most_recent_event_date": "2025-06-25",
-              "years_since_last_event": 1.28,
-              "most_severe": { "date": "2007-06-12", "size": 1.75, "unit": "in", "distance_mi": 2.76 } },
-    "tornado": { "event_count": 2, "most_recent_event_date": "2006-04-08", "years_since_last_event": 20.49 }
+    "hail": {
+      "event_count": 317,
+      "significant_event_count": 270,
+      "significant_threshold": 0.75,
+      "significant_threshold_unit": "in",
+      "most_recent_event_date": "2026-08-28",
+      "years_since_last_event": 0.29,
+      "most_severe": {
+        "date": "2025-05-29",
+        "size": 5.11,
+        "unit": "in",
+        "distance_mi": 1.67
+      }
+    },
+    "wind": {
+      "event_count": 107,
+      "significant_event_count": 61,
+      "significant_threshold": 50.0,
+      "significant_threshold_unit": "mph",
+      "most_recent_event_date": "2026-05-20",
+      "years_since_last_event": 0.56,
+      "most_severe": {
+        "date": "2025-05-28",
+        "size": 74.0,
+        "unit": "mph",
+        "distance_mi": 2.44
+      }
+    },
+    "tornado": {
+      "event_count": 0
+    }
+  },
+  "reference_id": "TFX-202612-463D321C"
+}
+```
+
+## One week of hail at the same property
+
+`GET https://data.truefixr.com/v1/data?dataset=hail_history&lat=30.2747&lon=-97.7404&date_of_loss=2025-05-28&max_lines=10&sandbox=true`
+
+The report comes back in `report_markdown`. This is its hail section:
+
+**Hail Events (4 on file, within radius)**
+
+| Date | Est. Hail Size | Method | Distance | County | Record type |
+|---|---|---|---|---|---|
+| 2025-05-29 | 5.11 in | Radar Estimated | 1.67 mi | Not Reported | Radar-detected |
+| 2025-05-28 | 1.00 in | Method Not Reported | 4.35 mi | Travis | Reported |
+| 2025-05-28 | 1.00 in | Method Not Reported | 4.35 mi | TRAVIS | Reported |
+| 2025-05-28 | 1.76 in | Radar Estimated | 4.87 mi | Not Reported | Radar-detected |
+
+## The weather there now
+
+`GET https://data.truefixr.com/v1/data?dataset=weather&lat=30.2747&lon=-97.7404&sandbox=true`
+
+```json
+{
+  "valid_time": "2026-12-11T18:00:00+00:00",
+  "temperature_f": 64.5406,
+  "humidity_pct": 28.7,
+  "wind_speed_mph": 10.23,
+  "wind_gust_mph": 18.5383,
+  "alerts": [],
+  "nowcast": {
+    "raining_now": false,
+    "observed_at": "2026-12-11T18:24:03+00:00"
   }
 }
 ```
 
-The full report is `dataset=history`, $0.05 per report line, no minimum. The summary is $0.50 per property, flat.
+## The county's storm grade
+
+`GET https://data.truefixr.com/v1/data?dataset=risk&county=Travis&state=TX&window=10d&summary=true&sandbox=true`
+
+```json
+{
+  "county": "Travis",
+  "state": "TX",
+  "window": "10d",
+  "grade": "A",
+  "grade_label": "Low risk",
+  "grade_scope": "county",
+  "grade_note": "County-level grade for the whole county. It is not a rating or forecast for any one address.",
+  "generated": "2026-12-11T15:30:46.862263Z"
+}
+```
+
+## Lists of addresses
+
+Lists hold street addresses, so none is printed here. Each record in `risk` has the address and its county, the kind of storm, the forecast time and a risk label. Each record in `storms` has the address and its county, the kind of storm, the time, the size where one was measured, and the distance.

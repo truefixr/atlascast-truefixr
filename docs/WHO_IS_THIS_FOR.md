@@ -1,10 +1,13 @@
 # Who this is for
 
-Insurance carriers, MGAs and claims adjusters; county emergency management teams and utilities; and software and AI-agent builders across the United States. Each audience has its own file. See [SAMPLE_DATA.md](SAMPLE_DATA.md) for response shapes.
+Anyone whose work depends on which storms were recorded near a place, or which could come next.
 
-- [Emergency management](audiences/emergency-management.md)
-- [Insurance: underwriting and catastrophe risk](audiences/insurance.md)
+- [Building an app or an AI agent](audiences/build-your-own-app.md)
+- [Restoration, adjusters and field teams](audiences/restoration-contractors.md)
+- [Insurance, MGAs included](audiences/insurance.md)
 - [Reinsurance](audiences/reinsurance.md)
-- [Climate research and advocacy organizations](audiences/climate-research.md)
-- [Research and academia](audiences/research-academia.md)
-- [Build your own app or product](audiences/build-your-own-app.md)
+- [Emergency management](audiences/emergency-management.md)
+- [Research and teaching](audiences/research-academia.md)
+- [Climate work](audiences/climate-research.md)
+
+To see what comes back before you decide, read the [sample answers](SAMPLE_DATA.md).

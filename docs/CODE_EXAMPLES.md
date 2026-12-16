@@ -1,14 +1,13 @@
 # Code examples
 
-Snippets for the API. Datasets: AtlasCast address forecast (`risk`), point weather (`weather`, with `hours_ahead` for 0 to 48 hours ahead), storm history near an address (`history`) and recent storms near addresses (`storms`). Replace `YOUR_API_KEY` with a real key from
-[atlasunited.io/api](https://atlasunited.io/api).
+The first examples use the free sample, so they run as they are with no key. For your own places, take off `sandbox=true` and add an [API key](https://truefixr.com/api-key) (one-time free starter key on a work email, or a prepaid key on any email including Gmail). Runnable zero-dependency scripts also sit in [`../examples/`](../examples/).
 
-## Price quote (free, no key needed, HTTP 402): recent storms near addresses
+## One property's storm record
 
 ### curl
 
 ```bash
-curl "https://data.truefixr.com/v1/data?dataset=storms&state=TX&county=Travis"
+curl "https://data.truefixr.com/v1/data?dataset=hazard_score&lat=30.2747&lon=-97.7404&sandbox=true"
 ```
 
 ### Python
@@ -18,111 +17,75 @@ import requests
 
 r = requests.get(
     "https://data.truefixr.com/v1/data",
-    params={"dataset": "storms", "state": "TX", "county": "Travis"},
+    params={"dataset": "hazard_score", "lat": 30.2747, "lon": -97.7404, "sandbox": "true"},
+    timeout=30,
 )
-print(r.json())
+r.raise_for_status()
+for kind, record in r.json()["by_peril"].items():
+    print(kind, record["event_count"], record.get("most_recent_event_date"))
 ```
 
 ### JavaScript
 
 ```javascript
-const res = await fetch(
-  "https://data.truefixr.com/v1/data?dataset=storms&state=TX&county=Travis"
-);
-const data = await res.json();
-console.log(data);
+const url = new URL("https://data.truefixr.com/v1/data");
+url.search = new URLSearchParams({
+  dataset: "hazard_score", lat: 30.2747, lon: -97.7404, sandbox: "true",
+});
+const answer = await (await fetch(url)).json();
+console.log(answer.by_peril.hail);
 ```
 
-## Paid pull: recent storms near addresses ($0.05 per address)
-
-### curl
+## One day
 
 ```bash
-curl "https://data.truefixr.com/v1/data?dataset=storms&state=TX&county=Travis&peril=HAIL&addresses=true" \
-  -H "Authorization: Bearer YOUR_API_KEY"
+curl "https://data.truefixr.com/v1/data?dataset=hail_history&lat=30.2747&lon=-97.7404&date_of_loss=2025-05-28&max_lines=10&sandbox=true"
 ```
 
-### Python
+The report is in `report_markdown`. It covers the day and three days either side, so check the date on each line.
+
+## With a key
 
 ```python
+import os
 import requests
 
-r = requests.get(
+r = requests.post(
     "https://data.truefixr.com/v1/data",
-    params={"dataset": "storms", "state": "TX", "county": "Travis", "peril": "HAIL", "addresses": "true"},
-    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    json={
+        "dataset": "history",
+        "address": "1100 Congress Ave, Austin, TX 78701",
+        "date_of_loss": "2025-05-28",
+        "max_lines": 10,
+        "addresses": True,
+    },
+    headers={"Authorization": f"Bearer {os.environ['ATLAS_UNITED_KEY']}"},
+    timeout=30,
 )
 print(r.json())
 ```
 
-### JavaScript
+On a list or a storm report, always add `addresses=true` (or `"addresses": True` in JSON). Without it you get the count and the price, not the records. On a storm report, set `max_lines` too, or you buy every line on file. `POST` keeps customer street addresses out of URL logs. `daily`, `weather`, `hazard_score`, `address`, and `summary=true` calls are answered and charged without `addresses=true`: see [Datasets](DATASETS.md).
 
-```javascript
-const res = await fetch(
-  "https://data.truefixr.com/v1/data?dataset=storms&state=TX&county=Travis&peril=HAIL&addresses=true",
-  { headers: { Authorization: "Bearer YOUR_API_KEY" } }
-);
-const data = await res.json();
-console.log(data);
-```
+Keep the key on your server. Anyone who can see it can spend its balance.
 
-## AtlasCast address forecast ($0.05 per address)
+## The price before you pay
 
-Add `limit=10` for a 50 cent sample.
-
-```bash
-curl "https://data.truefixr.com/v1/data?dataset=risk&state=TX&county=Harris&addresses=true&window=10d" \
-  -H "Authorization: Bearer YOUR_API_KEY"
-```
-
-## Point weather, 12 hours ahead ($0.0002 per call)
-
-```bash
-curl "https://data.truefixr.com/v1/data?dataset=weather&lat=31.07&lon=-97.65&details=true&hours_ahead=12" \
-  -H "Authorization: Bearer YOUR_API_KEY"
-```
-
-Current conditions are the same call without `hours_ahead`. Both are $0.0002 per call, with or without `details=true`. Without a key the call returns the price quote (HTTP 402).
-
-## Storm history near an address ($0.05 per report line, no minimum)
-
-```bash
-curl "https://data.truefixr.com/v1/data?dataset=history&address=1100+Congress+Ave,+Austin,+TX+78701&radius_mi=5"
-```
-
-Without a key you get the line count and exact price (HTTP 402). Add `addresses=true` and your key for the full report.
-
-## Autonomous AI agent payment (x402, no API key)
+A call with no key and no payment comes back with status `402` and the price, with the number of records. Nothing is charged. A list or report under 10 records shows as "0 to 10" and is priced as 10.
 
 ```python
-# No account, no signup.
-import requests
-
-url = "https://data.truefixr.com/v1/data?dataset=storms&state=TX&county=Travis&addresses=true"
-r = requests.get(url)
-
 if r.status_code == 402:
-    quote = r.json()  # accepts[]: scheme, network (eip155:8453), asset, amount, payTo
-    # Sign an "exact" scheme USDC payment on Base for that amount,
-    # then retry with a payment header:
-    # r = requests.get(url, headers={"PAYMENT-SIGNATURE": signed_payload})  # x402 v2; older v1 clients send X-PAYMENT
-    print(quote)
+    print(r.json())  # the count, the price and the ways to pay
 ```
 
-Full machine-readable payment manifest: [`/.well-known/x402.json`](https://data.truefixr.com/.well-known/x402.json)
+## An agent that pays for itself (x402)
 
-## MCP (Claude, ChatGPT, other MCP clients)
+1. Make the call with no key.
+2. Read the `402` answer: the exact amount, the network and where it is paid.
+3. Sign the payment, in USDC on Base, and send the same call again with it attached.
 
-Add as a connector: `https://mcp.atlasunited.io/mcp`
+The payment details a program needs are at [`/.well-known/x402`](https://data.truefixr.com/.well-known/x402).
 
-```json
-{
-  "jsonrpc": "2.0",
-  "id": 1,
-  "method": "tools/call",
-  "params": {
-    "name": "get_weather_data",
-    "arguments": { "dataset": "storms", "state": "TX", "county": "Travis" }
-  }
-}
-```
+## Claude and other AI apps
+
+Add `https://mcp.atlasunited.io/mcp` as a connector ([add to Claude in one click](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Atlas%20United&connectorUrl=https%3A%2F%2Fmcp.atlasunited.io%2Fmcp)), then ask in plain words. To try it at no cost, ask about the sample place: "What storms are on record near 1100 Congress Ave, Austin, TX 78701? Use the free sample." The street address lands about three quarters of a mile from the sample point, so its counts differ a little from [the sample answers](SAMPLE_DATA.md).

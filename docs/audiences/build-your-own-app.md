@@ -1,30 +1,16 @@
-# For developers: build your own app or product on this data
+# Building an app or an AI agent
 
-Address-level data, priced per call ($0.05 per address), for your software or your AI agent.
+You can have a first answer on your screen in a minute, with no key. Start with the [free sample calls](../CODE_EXAMPLES.md).
 
-## Datasets you can call
+Some things people could build for their own use:
 
-- **AtlasCast address forecast** (`dataset=risk`): a ranked list of the addresses in a storm's forecast path, for 10 perils (wildfire by county), 24 hours to 10 days. $0.05 per address.
-- **Point weather** (`dataset=weather`, with `hours_ahead` 0 to 48 for forecast hours): $0.0002 per call.
-- **Storm history near an address** (`dataset=history`): $0.05 per report line, no minimum.
-- **Recent storms near addresses** (`dataset=storms`): $0.05 per address.
+- An address and a date in, one clear page of what is on record out.
+- A morning check that reads the county's storm grade for the places you look after.
+- A watch on your own list of sites, using the weather call and its active alerts.
+- A tool that lets your AI assistant answer storm questions about a property.
 
-## What you could build
+**Build so a change on our side does not break you.** Read prices and dataset names from the [menu](https://data.truefixr.com/v1/data) instead of typing them in. Show the date and the distance with each recorded event. If a call fails, say you could not look. Do not show it as no storms.
 
-- A storm alert app that notifies owners or property managers when their address enters a forecast window (`dataset=risk`).
-- A Discord or Slack bot that pings a channel when a tracked address enters a forecast window.
-- An AI agent skill or MCP tool that other agents call through yours.
+**Before your customers see it:** the data is for your own use, and showing or selling it to others takes a separate license. [Ask us first](https://atlasunited.io/contact).
 
-## The economics
-
-- Pay per call: $0.05 per address or report line, with a prepaid API key, by card, or with x402.
-- No contract, no sales call. Every data call shows its exact price first (omit `addresses=true`), and `limit=10` is a 50 cent sample.
-- The data is licensed for your own use. Resale, redistribution and AI training need a separate license ([terms](https://atlasunited.io/terms)).
-
-## Start here
-
-- [Code examples](../CODE_EXAMPLES.md)
-- [Sample data](../SAMPLE_DATA.md)
-- Get a key: [atlasunited.io/api](https://atlasunited.io/api)
-
-None of this is a damage certification or a property inspection. A reported or forecast event is a signal worth following up on, not proof of loss. Forecasts describe what could happen, not what will happen.
+Storm records are near an address, not proof of damage to it. Forecasts say what could happen, not what will. See [how to read an answer](../METHODOLOGY.md).

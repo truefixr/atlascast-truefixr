@@ -1,10 +1,7 @@
-# For climate research and advocacy organizations
+# Climate work
 
-See [SAMPLE_DATA.md](../SAMPLE_DATA.md) for response shapes.
+- `history` gives dated storm events near an address back to 2003, and `storms` gives the last 365 days by county.
+- How storms are reported has changed since 2003, and radar adds events nobody reported. A rise in the number of records is not by itself a rise in storms.
+- This is event data. It says what was recorded and where, not why.
 
-- **Recent storms near addresses** (`dataset=storms`, the last 365 days) and **Storm history near an address** (`dataset=history`, since 2003) give dated, address-level records of reported and radar-detected events, an input for tracking frequency and severity over time.
-- **AtlasCast address forecast** (`dataset=risk`) adds a forward-looking view, 24 hours to 10 days ahead, of the addresses in a storm's forecast path as it develops.
-- Address-level resolution means impact can be studied at property and neighborhood level, not only county aggregates.
-- This is event and forecast data, not a climate attribution model. It tells you what was reported or forecast where, not why.
-
-None of this is a damage certification or a property inspection. A reported or forecast event is a signal worth following up on, not proof of loss. Forecasts describe what could happen, not what will happen.
+Storm records are near an address, not proof of damage to it. Forecasts say what could happen, not what will. See [how to read an answer](../METHODOLOGY.md).

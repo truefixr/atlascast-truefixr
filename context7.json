@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Atlas United Storm & Property API",
+  "description": "REST API, remote MCP server, and x402 endpoints for U.S. address-level storm history since 2003, Date-of-Loss weather checks, point weather, and 24-hour to 10-day storm forecast paths.",
+  "folders": ["docs", "examples"],
+  "rules": [
+    "Use sandbox=true at lat=30.2747, lon=-97.7404 (1100 Congress Ave, Austin, TX 78701) or county=Travis, state=TX for zero-cost test requests.",
+    "Include addresses=true and set max_lines or limit when requesting history or address lists with an Authorization Bearer key.",
+    "Use POST https://data.truefixr.com/v1/data with a JSON body when passing street addresses so addresses stay out of URL logs.",
+    "Read live dataset names and current prices dynamically from GET https://data.truefixr.com/v1/data rather than hardcoding prices.",
+    "Treat storm records as weather events recorded near an address ( distinguishing ground reports from radar estimates ) and county A-to-F grades as county-wide summaries."
+  ]
+}

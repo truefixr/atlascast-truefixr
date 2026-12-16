@@ -1,9 +1,10 @@
-# For insurance: underwriting and catastrophe risk
+# Insurance
 
-See [SAMPLE_DATA.md](../SAMPLE_DATA.md) for response shapes.
+- **One property's past:** `hazard_score` gives the storm record in short. `history` gives every event on file as one report with a `reference_id`.
+- **One day:** `date_of_loss` shows what was on record near the address around a date. It does not say a claim is supported or denied.
+- **Historical analysis:** events near an address go back to 2003, and reported and radar-detected sizes are labelled, so you can choose which one to use.
+- **What could come:** `risk` lists the addresses in a storm's forecast path. `POST /v1/portfolio/risk` gives the county grade for up to 500 places at once.
 
-- **AtlasCast address forecast** (`dataset=risk`): a ranked list of the addresses in a storm's forecast path for a county and a window, address-level (not ZIP-level), from the next 24 hours to 10 days. The county's A to F grade for the window is a County Summary (`summary=true`).
-- **Storm history near an address** (`dataset=history`): the storm record near one address back to 2003, with an optional `date_of_loss` mode. A record of reported and radar-detected events, not a statement that a claim is supported or denied.
-- Combine **Recent storms near addresses** (`dataset=storms`: what was reported or radar-detected in the last 365 days) with the forecast (what could happen) for both halves of the picture.
+Using the data to decide whether a person can get insurance, to settle policies, or to show policyholders takes a separate agreement. [Ask us first](https://atlasunited.io/contact).
 
-None of this is a damage certification or a property inspection. A reported or forecast event is a signal worth following up on, not proof of loss. Forecasts describe what could happen, not what will happen.
+Storm records are near an address, not proof of damage to it. Forecasts say what could happen, not what will. See [how to read an answer](../METHODOLOGY.md).
