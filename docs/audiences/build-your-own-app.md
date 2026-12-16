@@ -1,35 +1,16 @@
-# For developers: build your own app or product on this data
+# Building an app or an AI agent
 
-Address-level data, cheap enough ($0.05 per address) to build a product on top of.
+You can have a first answer on your screen in a minute, with no key. Start with the [free sample calls](../CODE_EXAMPLES.md).
 
-## Products you can call
+Some things people could build for their own use:
 
-- **ML Storm Forecast by Address** (`dataset=risk`): forecasts for 10 perils, 24 hours to 10 days, with structure replacement value and estimated people on every address record.
-- **Model-Based Weather by Address** and **Model-Based Hourly Forecast by Address** (`dataset=weather`, `hours_ahead` 0 to 48): $0.0002 per call for the full pull.
-- **Storm History by Address: Reported and Radar-Detected Events Since 2003** (`dataset=history`): $0.05 per event line, no minimum.
-- **Past Storm Leads by Address: Reported and Radar-Detected, Last 365 Days** (`dataset=storms`): $0.05 per address.
+- An address and a date in, one clear page of what is on record out.
+- A morning check that reads the county's storm grade for the places you look after.
+- A watch on your own list of sites, using the weather call and its active alerts.
+- A tool that lets your AI assistant answer storm questions about a property.
 
-## What you could build
+**Build so a change on our side does not break you.** Read prices and dataset names from the [menu](https://data.truefixr.com/v1/data) instead of typing them in. Show the date and the distance with each recorded event. If a call fails, say you could not look. Do not show it as no storms.
 
-- A storm alert app that notifies owners or property managers when their address enters a forecast window (`dataset=risk`).
-- A property overlay for real estate sites using `structure_value` (replacement cost) and the forecast for any address.
-- A parametric quoting tool: address-level storm data as the data layer, you build the quoting layer.
-- A restoration or field-team tool: `dataset=storms` with `distance_mi` and severity for prioritizing addresses.
-- A Discord or Slack bot that pings a channel when a tracked address enters a forecast window.
-- An AI agent skill or MCP tool that other agents call through yours.
+**Before your customers see it:** the data is for your own use, and showing or selling it to others takes a separate license. [Ask us first](https://atlasunited.io/contact).
 
-## The economics
-
-- Wholesale: $0.05 per address, prepaid top-up from $1.
-- You set the markup. Subscription, per-report fee or SaaS tier, your call.
-- No contract, no sales call. Every call shows its exact price first (omit `addresses=true`), and `limit=10` is a 50 cent sample.
-
-See [INDUSTRY_EVIDENCE.md](../INDUSTRY_EVIDENCE.md) for dated examples of small companies building parametric and storm products on address-level data.
-
-## Start here
-
-- [Code examples](../CODE_EXAMPLES.md)
-- [Sample data](../SAMPLE_DATA.md)
-- Get a key: [atlasunited.io/api](https://atlasunited.io/api)
-
-None of this is a damage certification or a property inspection. A reported or forecast event is a signal worth following up on, not proof of loss. Forecasts describe what could happen, not what will happen.
+Storm records are near an address, not proof of damage to it. Forecasts say what could happen, not what will. See [how to read an answer](../METHODOLOGY.md).

@@ -1,9 +1,9 @@
-# For research and academia
+# Research and teaching
 
-See [SAMPLE_DATA.md](../SAMPLE_DATA.md) for response shapes.
+- **The record:** `history` and `hazard_score` reach back to 2003 for one property. `storms` covers the last 365 days for a county.
+- **Scope first:** `coverage` shows which counties in a state have data on file, and a call you have not paid for shows the price before you pay.
+- **Cite it:** reports and lists carry a `reference_id`.
 
-- Nationwide, address-level: **Storm History by Address: Reported and Radar-Detected Events Since 2003**, **Past Storm Leads by Address**, and **ML Storm Forecast by Address** in one API. Most public datasets are one or the other, or county-level.
-- Every request returns its exact price first, and `coverage` costs $0.0002, so you can scope a study for pennies.
-- Every paid response carries a `reference_id`, so pulls are citable and reproducible.
+Training, evaluating or benchmarking a model with the data, or republishing it, takes a separate license. [Ask us first](https://atlasunited.io/contact).
 
-None of this is a damage certification or a property inspection. A reported or forecast event is a signal worth following up on, not proof of loss. Forecasts describe what could happen, not what will happen.
+Storm records are near an address, not proof of damage to it. Forecasts say what could happen, not what will. See [how to read an answer](../METHODOLOGY.md).

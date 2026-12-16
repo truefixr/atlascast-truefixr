@@ -1,114 +1,97 @@
-# Atlas United storm data API: ML forecasts and storm history for every U.S. address
+# Atlas United
 
-Atlas United builds risk models for every U.S. address (latitude/longitude), with all the information inside each location. This repository documents the API: address-level storm forecasts for the next 24 hours to 10 days, plus every reported storm at that address back to 2003. Pay per address, no contract.
+**Multi-peril storm forecasting and property intelligence, down to the address.**
 
-AtlasCast is Atlas United's forecasting model suite: probabilistic, address-level forecasts for 10 perils, refreshed 4 times a day. TrueFixR is the storm-data side: reported and radar-detected storm history by address. Not affiliated with NOAA or the NWS.
+Ask about a place in the United States and get three things back: the storms on record near it since 2003, the weather there now, and which addresses sit in a storm's forecast path over the next 24 hours to 10 days. Built for applications, workflows, and AI agents across the continental United States.
 
-## The five products
+## Try it now, with no key
 
-| # | Product | `dataset=` | Price |
-|---|---|---|---|
-| 1 | **ML Storm Forecast by Address** | `risk` | $0.05 per address |
-| 2 | **Model-Based Weather by Address** | `weather` | $0.0002 per call |
-| 3 | **Model-Based Hourly Forecast by Address** | `weather` with `hours_ahead` (0 to 48) | $0.0002 per call |
-| 4 | **Storm History by Address: Reported and Radar-Detected Events Since 2003** | `history` | $0.05 per event line, no minimum |
-| 5 | **Past Storm Leads by Address: Reported and Radar-Detected, Last 365 Days** | `storms` | $0.05 per address |
+`sandbox=true` returns real sample records (up to 10 per call, `billed_usd: 0`) near the Texas Capitol in Austin, TX (`lat=30.2747&lon=-97.7404` or `1100 Congress Ave, Austin, TX 78701`) and `Travis County, TX`.
 
-Products 1 to 3 are model outputs. Products 4 and 5 are recorded events matched to addresses.
+### Click in your browser (no terminal needed)
 
-### 1. ML Storm Forecast by Address
+- [Storm summary near the Texas Capitol since 2003 (`dataset=hazard_score`)](https://data.truefixr.com/v1/data?dataset=hazard_score&lat=30.2747&lon=-97.7404&sandbox=true)
+- [Date-of-loss check, three days either side of May 1, 2026 (`dataset=history`)](https://data.truefixr.com/v1/data?dataset=history&lat=30.2747&lon=-97.7404&date_of_loss=2026-05-01&max_lines=10&sandbox=true)
+- [Live point weather right now (`dataset=weather`)](https://data.truefixr.com/v1/data?dataset=weather&lat=30.2747&lon=-97.7404&sandbox=true)
+- [Travis County 10-day storm grade (`dataset=risk&summary=true`)](https://data.truefixr.com/v1/data?dataset=risk&county=Travis&state=TX&window=10d&summary=true&sandbox=true)
 
-Probabilistic, address-level forecasts for 10 perils (tornado, hail, wind, flash flood, heavy rain, winter, ice, coastal surge, hurricane and wildfire), 24 hours to 10 days ahead, refreshed 4 times a day. AtlasCast uses a separate machine-learning model for each peril. Models are trained and validated chronologically on held-out reported events, and inputs are restricted to information available at forecast issue time.
+### Or run from your terminal
 
-Each address record carries the structure replacement value and the estimated people at that address, plus storm type, forecast time, a risk label and a past-hit count. Replacement value is the cost to rebuild the structure, not market value. Windows: `24h`, `48h`, `3d`, `5d`, `7d`, `10d`. Filter by county, peril and window. Without payment you get the address count and exact price first; county grade and per-peril totals are a County Summary ($0.02 per county). Forecasts describe what could happen, not what will happen.
+```bash
+# 1. Every kind of storm on record near one property since 2003
+curl -s "https://data.truefixr.com/v1/data?dataset=hazard_score&lat=30.2747&lon=-97.7404&sandbox=true"
 
-### 2. Model-Based Weather by Address
+# 2. Date-of-loss check (three days either side of a claimed date)
+curl -s "https://data.truefixr.com/v1/data?dataset=history&lat=30.2747&lon=-97.7404&date_of_loss=2026-05-01&max_lines=10&sandbox=true"
 
-Point weather for any U.S. coordinate: current conditions, active severe weather alerts and a short-term rain outlook. $0.0002 per call. Add `details=true` for the full pull of over 170 variables at $0.0002 per call.
+# 3. Live severe & point weather right now
+curl -s "https://data.truefixr.com/v1/data?dataset=weather&lat=30.2747&lon=-97.7404&sandbox=true"
 
-### 3. Model-Based Hourly Forecast by Address
-
-Add `hours_ahead` (0 to 48) to the weather dataset for forecast hours instead of current conditions. The response reports the hour actually used in `forecast_hour_used`. Forecast hours carry a smaller core set of fields. $0.0002 per call.
-
-### 4. Storm History by Address: Reported and Radar-Detected Events Since 2003
-
-One property's long record: every storm event reported or radar-detected within a chosen radius, 2003 to the present, across 11 categories (hail, wind, flood, lightning, tornado, hurricane, winter storm, extreme heat and cold, drought, wildfire, coastal). Each line has event date, type, magnitude where measured, distance in miles and county. Citable, with a `reference_id`. An optional `date_of_loss` mode shows whether an event was reported or radar-detected near the address on a date, and lists events before and after it. A record of reported and radar-detected events, not a damage assessment.
-
-### 5. Past Storm Leads by Address: Reported and Radar-Detected, Last 365 Days
-
-Address-level records of storm events reported or radar-detected at or near each address over the trailing 365 days, filterable by county, peril and severity. Each record has the event time (UTC), type, measured or radar-estimated severity with its unit, distance and a repeat-hit count. Without payment you get the address count and exact price first. Not a damage assessment.
-
-## Access
-
-| Method | Best for |
-|---|---|
-| [REST API](https://atlasunited.io/api) | Prepaid API key (top up from $1), `Authorization: Bearer <key>` |
-| [MCP server](https://mcp.atlasunited.io/mcp) | Claude, ChatGPT and other MCP-compatible AI clients |
-| [x402](https://data.truefixr.com/.well-known/x402.json) | Autonomous AI agents: pay per request in USDC on Base, no account |
-
-Same prices either way. Every request without payment returns the exact price first (HTTP 402 quote with the count, the price and a card pay link). Every paid response carries a `reference_id` receipt, and an identical paid query within 24 hours is not billed twice.
-
-## Endpoint
-
-```
-GET  https://data.truefixr.com/v1/data
-POST https://data.truefixr.com/v1/data   (same params as a JSON body, keeps addresses out of URLs)
+# 4. County storm outlook grade for the next 10 days
+curl -s "https://data.truefixr.com/v1/data?dataset=risk&county=Travis&state=TX&window=10d&summary=true&sandbox=true"
 ```
 
-| Param | Description |
+Or run the zero-dependency scripts in [`examples/`](examples/):
+
+```bash
+bash examples/quickstart_sandbox.sh
+python3 examples/storm_history_and_dol.py
+node examples/forecast_and_weather.mjs
+python3 examples/mcp_discover.py
+```
+
+## Ways in
+
+| You are using | Go to |
 |---|---|
-| `dataset` | `risk`, `weather`, `history`, `storms`, plus `address`, `hazard_score`, `facilities`, `wildfire` (county-level), `at_risk`, `daily`, `coverage` |
-| `state` / `county` | 2-letter state code / county name |
-| `peril` | Narrow by peril, for example `HAIL`, `FLASH_FLOOD`, `HEAVY_RAIN`, `TORNADO` |
-| `window` | `risk` only: `24h`, `48h`, `3d`, `5d`, `7d`, `10d` |
-| `hours_ahead` | `weather` only: 0 to 48 |
-| `addresses` | Omit for the price quote (HTTP 402). `true` for the paid pull (`weather` uses `details=true`) |
-| `limit` | Max records returned (`limit=10` on a $0.05 dataset is a 50 cent sample) |
-| `format` | `json` or `csv` |
+| **Code (REST API)** | Get an [API key](https://truefixr.com/api-key) (one-time free starter key on a work email, or a prepaid key on any email including Gmail), sent as `Authorization: Bearer YOUR_KEY`. Docs at [atlasunited.io/api](https://atlasunited.io/api). |
+| **Claude or any MCP client** | Remote MCP URL: `https://mcp.atlasunited.io/mcp`. In Claude: [add it in one click](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Atlas%20United&connectorUrl=https%3A%2F%2Fmcp.atlasunited.io%2Fmcp). For Cursor, VS Code, or Claude Code, use [`.mcp.json`](.mcp.json). |
+| **Claude Code, Cursor, Codex, Antigravity** | Install [`SKILL.md`](SKILL.md) via `npx skills add truefixr/atlascast-truefixr` so your coding agent knows `sandbox=true`, `addresses=true`, and the live menu schema. |
+| **An AI agent that pays per call (x402)** | [`/.well-known/x402`](https://data.truefixr.com/.well-known/x402) in USDC on Base, with no account. |
+| **Machine-readable API & tool specs** | [`llms.txt`](https://data.truefixr.com/llms.txt), [`openapi.json`](https://data.truefixr.com/openapi.json), and [`/.well-known/mcp.json`](https://data.truefixr.com/.well-known/mcp.json). |
 
-Call the endpoint with no params for the live machine-readable menu. Full detail per dataset: [Datasets](docs/DATASETS.md).
+## Start with your question
 
-## Batch endpoints
+| You want to know | Use |
+|---|---|
+| What storms are on record near this property since 2003? | `hazard_score` for the summary, `history` for the full report |
+| Was anything on record near here around a specific date? | `history` with `date_of_loss=YYYY-MM-DD` |
+| What is the weather there now, or in the coming days? | `weather` (add `hours_ahead` or `daily=true`) |
+| How does this county look for the next 24 hours to 10 days? | `risk` with `summary=true` |
+| Which addresses sit in a storm's 10-day forecast path? | `risk` (with `addresses=true` and `limit` when keyed) |
+| Which addresses had a storm recorded nearby in the last year? | `storms` (with `addresses=true` and `limit` when keyed) |
+| Which schools, hospitals, or businesses sit in the path? | `facilities`, `at_risk` |
+| Which counties in a state have data on file? | `coverage` |
 
-| Endpoint | Max locations | Price |
-|---|---|---|
-| `POST /v1/weather/batch` | 500 | $0.0002 per location |
-| `POST /v1/portfolio/risk` | 500 | $0.05 per location (county forecast status, not address-level) |
+Many datasets also have single-peril cuts such as `hail_history`, `wind_history`, `flood_history`, `hail_forecast`, or `tornado_forecast`. See [Datasets](docs/DATASETS.md) for the full breakdown.
 
-## For AI agents
+## Two rules that save new builders 10 minutes
 
-An agent with no API key and no human in the loop can pay per call with x402:
+1. **Pass `addresses=true` and a cap (`max_lines` or `limit`) on keyed history and list calls.** Without `addresses=true`, a call returns the count and price quote instead of rows. Without `max_lines` on `history`, a keyed call buys every line on file back to 2003; without `limit` on a paid list pull, `limit` defaults to 2,000 records.
+2. **Never hardcode prices or dataset lists.** Read them live from the free menu: `GET https://data.truefixr.com/v1/data`.
 
-1. Request a paid pull, for example `GET https://data.truefixr.com/v1/data?dataset=storms&county=Dallas&state=TX&addresses=true&limit=1`.
-2. Receive HTTP 402 with the exact price.
-3. Sign a USDC payment on Base (`eip155:8453`) and retry with the payment header.
-4. Receive the data. No signup, no key.
+## Prices
 
-Manifest: [`/.well-known/x402.json`](https://data.truefixr.com/.well-known/x402.json). Agent docs: [`llms.txt`](https://data.truefixr.com/llms.txt).
+**Prices live in one place, the menu:** `GET https://data.truefixr.com/v1/data`. It is free to read, needs no key, and always reflects current rates. Prices are not typed into this repository so nothing here can go stale.
 
-## Data honesty
+An unpaid call outside the free sample returns HTTP `402` with the price, a card payment link, and x402 payment details before anything is charged. Counts of 10 or more are shown; smaller results show as `"0 to 10"` without a key and are priced as 10 (with a key you see the exact count).
 
-- Forecasts describe what could happen, not what will happen.
-- A storm reported or radar-detected near an address is not a property inspection, damage assessment or repair estimate.
-- `structure_value` is replacement cost (what it costs to rebuild), not market value.
-- Not affiliated with NOAA or the NWS.
+## What the answers are, and are not
 
-## Who this is for
+- A forecast describes what could happen, not what will.
+- The `A` to `F` grade is a summary for a whole county, never a rating for one building.
+- A storm record is an event reported or detected by radar near an address, not at it. It is not a property inspection, a damage assessment, or a repair estimate.
+- Ground reports and radar estimates are labeled separately on report lines where the source provides them.
+- Independent weather intelligence; not affiliated with any government agency.
 
-Insurers, adjusters, emergency management, property managers, restoration, solar, and data and AI-agent builders.
+## Using the data
+
+Data responses are for your own internal use. No resale, redistribution, third-party display, or AI training without a separate written license. If your customers or users would see the data, [talk to us first](https://atlasunited.io/contact). Full terms live at [atlasunited.io/terms](https://atlasunited.io/terms). The example code in this repository is MIT licensed.
 
 ## Documentation
 
-- [Datasets](docs/DATASETS.md): every dataset, price and example
-- [Sample data](docs/SAMPLE_DATA.md): trimmed real responses
-- [Who this is for](docs/WHO_IS_THIS_FOR.md): use cases by audience
-- [What you get](docs/METHODOLOGY.md): the two views of every address, and data honesty
-- [Comparison](docs/COMPARISON.md)
-- [Code examples](docs/CODE_EXAMPLES.md): curl, Python, JavaScript, x402 and MCP
-- [Industry evidence](docs/INDUSTRY_EVIDENCE.md)
-
-## Links
-
-- API docs and signup: https://atlasunited.io/api
-- MCP server: https://mcp.atlasunited.io/mcp
-- Company: https://truefixr.com
+- [Datasets](docs/DATASETS.md)
+- [Code examples](docs/CODE_EXAMPLES.md)
+- [Sample answers](docs/SAMPLE_DATA.md)
+- [How to read an answer](docs/METHODOLOGY.md)
+- [Who this is for](docs/WHO_IS_THIS_FOR.md)

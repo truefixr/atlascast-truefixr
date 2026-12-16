@@ -1,19 +1,26 @@
-# What you get
+# How to read an answer
 
-## Two views of every address
+## Two different things, kept apart
 
-- **Storm record (products 4 and 5).** Storm History by Address: Reported and Radar-Detected Events Since 2003, and Past Storm Leads by Address: Reported and Radar-Detected, Last 365 Days. Events that already happened near an address.
-- **Model outputs (products 1 to 3).** ML Storm Forecast by Address (10 perils, 24 hours to 10 days, refreshed 4 times a day), Model-Based Weather by Address, and Model-Based Hourly Forecast by Address (1 to 48 hours).
+- **The record** is what has been reported or detected by radar near a place. `hazard_score`, `history`, `storms` and `address` read from it. Some `storms` records are warnings or wind chances rather than reports; `storm_subtype` says which.
+- **The forecast** is what could come. `risk`, `facilities`, `at_risk`, `daily` and `wildfire` read from it. It is refreshed four times a day and looks 24 hours to 10 days ahead.
 
-Each forecast address record carries the structure replacement value and the estimated people at that address, a risk label, a forecast time and a storm type. Call `GET https://data.truefixr.com/v1/data` with no parameters to see the live list of datasets, fields and prices.
+`weather` is neither. It is the weather at a point, now and in the coming days.
 
-## How the forecast models are built
+## Reading the record
 
-AtlasCast uses a separate machine-learning model for each of 10 perils. Models are trained and validated chronologically on held-out reported events, so they are scored only on periods they never saw in training. Inputs are restricted to information available at forecast issue time, so no future information leaks into a forecast. Forecasts refresh 4 times a day, are timestamped, versioned and reproducible, and every paid response carries a `reference_id` receipt.
+- **Near is not at.** Each event has a distance. A storm three miles away may not have touched the property.
+- **Reported and radar-detected are different.** A reported size is what someone recorded on the ground. A radar size is an estimate. Each line of a report says which it is, where the source gives it, and the two should not be added together or compared as if they were the same.
+- **No size does not mean small.** Some events have no size on record.
+- **The same storm can be on file more than once,** from two reports, or one report filed twice. Counts are of records, not of separate storms.
+- **Nothing on record is not proof that nothing happened.** It means nothing was recorded.
 
-## Data honesty
+## Reading the forecast
 
-- Forecasts describe what could happen, not what will happen. A forecast can be wrong.
-- A storm reported and radar-detected near an address is not a property inspection, damage assessment or repair estimate.
-- `structure_value` is replacement cost (what it costs to rebuild), not market value.
-- Not affiliated with NOAA or the NWS.
+- **The A to F grade is the whole county's.** It is not a grade for one property.
+- **The risk label on an address record is that address's own.** It does not say the building will be damaged.
+- **A forecast can be wrong.** It says what could happen, not what will.
+
+## What none of it is
+
+It is not an inspection, a damage assessment, a repair estimate, or proof that a claim should be paid or denied. Independent weather intelligence; not affiliated with any government agency.
